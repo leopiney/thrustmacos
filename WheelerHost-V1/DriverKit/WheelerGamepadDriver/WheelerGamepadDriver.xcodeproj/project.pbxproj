@@ -1,0 +1,296 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B100000001 /* WheelerGamepadDriver.iig in Headers */ = {isa = PBXBuildFile; fileRef = B200000001; };
+		B100000002 /* WheelerGamepadUserClient.iig in Headers */ = {isa = PBXBuildFile; fileRef = B200000002; };
+		B100000003 /* WheelerGamepadDriver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000003; };
+		B100000004 /* WheelerGamepadUserClient.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000004; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B200000001 /* WheelerGamepadDriver.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = WheelerGamepadDriver.iig; sourceTree = "<group>"; };
+		B200000002 /* WheelerGamepadUserClient.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = WheelerGamepadUserClient.iig; sourceTree = "<group>"; };
+		B200000003 /* WheelerGamepadDriver.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WheelerGamepadDriver.cpp; sourceTree = "<group>"; };
+		B200000004 /* WheelerGamepadUserClient.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WheelerGamepadUserClient.cpp; sourceTree = "<group>"; };
+		B200000005 /* WheelerGamepadTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WheelerGamepadTypes.h; sourceTree = "<group>"; };
+		B200000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		B200000011 /* WheelerGamepadDriver.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WheelerGamepadDriver.entitlements; sourceTree = "<group>"; };
+		B200000020 /* WheelerGamepadDriver.dext */ = {isa = PBXFileReference; explicitFileType = "wrapper.driver-extension"; includeInIndex = 0; path = WheelerGamepadDriver.dext; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B300000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B400000001 = {
+			isa = PBXGroup;
+			children = (
+				B400000002 /* GamepadModule */,
+				B400000003 /* Config */,
+				B400000004 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B400000002 /* GamepadModule */ = {
+			isa = PBXGroup;
+			children = (
+				B200000001 /* WheelerGamepadDriver.iig */,
+				B200000002 /* WheelerGamepadUserClient.iig */,
+				B200000003 /* WheelerGamepadDriver.cpp */,
+				B200000004 /* WheelerGamepadUserClient.cpp */,
+				B200000005 /* WheelerGamepadTypes.h */,
+			);
+			name = GamepadModule;
+			path = ../GamepadModule;
+			sourceTree = "<group>";
+		};
+		B400000003 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B200000010 /* Info.plist */,
+				B200000011 /* WheelerGamepadDriver.entitlements */,
+			);
+			name = Config;
+			path = WheelerGamepadDriver;
+			sourceTree = "<group>";
+		};
+		B400000004 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B200000020 /* WheelerGamepadDriver.dext */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		B500000001 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		B600000001 /* WheelerGamepadDriver */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B800000001 /* Build configuration list for PBXNativeTarget "WheelerGamepadDriver" */;
+			buildPhases = (
+				B500000001 /* Headers */,
+				B700000001 /* Sources */,
+				B300000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = WheelerGamepadDriver;
+			productName = WheelerGamepadDriver;
+			productReference = B200000020 /* WheelerGamepadDriver.dext */;
+			productType = "com.apple.product-type.driver-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B900000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1620;
+				TargetAttributes = {
+					B600000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = B800000002 /* Build configuration list for PBXProject "WheelerGamepadDriver" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B400000001;
+			productRefGroup = B400000004 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B600000001 /* WheelerGamepadDriver */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B700000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B100000001 /* WheelerGamepadDriver.iig in Sources */,
+				B100000002 /* WheelerGamepadUserClient.iig in Sources */,
+				B100000003 /* WheelerGamepadDriver.cpp in Sources */,
+				B100000004 /* WheelerGamepadUserClient.cpp in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		BA00000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = driverkit;
+			};
+			name = Debug;
+		};
+		BA00000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				SDKROOT = driverkit;
+			};
+			name = Release;
+		};
+		BA00000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WheelerGamepadDriver/WheelerGamepadDriver.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				DRIVERKIT_DEPLOYMENT_TARGET = 21.0;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WheelerGamepadDriver/Info.plist;
+				MARKETING_VERSION = 1.0;
+				MODULE_NAME = com.wheeler.gamepad.driver;
+				MODULE_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leopiney.ThrustMacos.WheelerGamepadDriver;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		BA00000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = WheelerGamepadDriver/WheelerGamepadDriver.entitlements;
+				CODE_SIGN_IDENTITY = "-";
+				CODE_SIGN_STYLE = Manual;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				DRIVERKIT_DEPLOYMENT_TARGET = 21.0;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = WheelerGamepadDriver/Info.plist;
+				MARKETING_VERSION = 1.0;
+				MODULE_NAME = com.wheeler.gamepad.driver;
+				MODULE_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leopiney.ThrustMacos.WheelerGamepadDriver;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				PROVISIONING_PROFILE_SPECIFIER = "";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B800000001 /* Build configuration list for PBXNativeTarget "WheelerGamepadDriver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA00000003 /* Debug */,
+				BA00000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B800000002 /* Build configuration list for PBXProject "WheelerGamepadDriver" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BA00000001 /* Debug */,
+				BA00000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B900000001 /* Project object */;
+}

@@ -1,0 +1,53 @@
+# macOS
+.DS_Store
+*.swp
+*~
+
+# Xcode
+build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+*.xcuserstate
+*.moved-aside
+*.hmap
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+*.egg
+dist/
+*.venv/
+venv/
+.env
+
+# Windows build artifacts
+*.exe
+*.dll
+*.pdb
+*.deps.json
+*.runtimeconfig.json
+
+# DriverKit
+*.dext
+
+# Compiled binaries
+tools/hid_live_reader
+tools/hid_probe
+tools/virtual_gamepad_test
+tools/virtual_gamepad_v2
+tools/virtual_gamepad_v3
+WheelerHost-V1/DriverKit/WheelerGamepadDaemon/WheelerGamepadDaemon
+
+# Misc
+*.log
