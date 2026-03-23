@@ -19,8 +19,23 @@ echo "=== Stopping daemon (releases dext connection) ==="
 launchctl unload "$LAUNCHD_PLIST" 2>/dev/null || true
 sleep 1
 
-echo "=== Updating app binary ==="
-cp "$DERIVED/Contents/MacOS/ThrustMacos" "$APP/Contents/MacOS/ThrustMacos"
+echo "=== Preserving .dext from installed app ==="
+DEXT_BACKUP=$(mktemp -d)
+if [ -d "$APP/Contents/Library/SystemExtensions" ]; then
+    cp -R "$APP/Contents/Library/SystemExtensions" "$DEXT_BACKUP/"
+fi
+
+echo "=== Replacing app bundle ==="
+rm -rf "$APP"
+cp -R "$DERIVED" "$APP"
+
+echo "=== Restoring .dext ==="
+if [ -d "$DEXT_BACKUP/SystemExtensions" ]; then
+    mkdir -p "$APP/Contents/Library"
+    rm -rf "$APP/Contents/Library/SystemExtensions"
+    cp -R "$DEXT_BACKUP/SystemExtensions" "$APP/Contents/Library/"
+fi
+rm -rf "$DEXT_BACKUP"
 
 echo "=== Rebuilding daemon ==="
 cd "$DAEMON_DIR"

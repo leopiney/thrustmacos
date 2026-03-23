@@ -173,13 +173,13 @@ class InputMapper {
             output.throttle = 0.0
         }
 
-        // Map throttle lever -> Right Stick Y
+        // Map throttle lever -> Right Stick X (full left = 0%, full right = 100%)
         let throttleNormalized = normalizeThrottle(
             value: input.throttle,
             invert: configuration.invertThrottle,
             deadZone: configuration.throttleDeadZone
         )
-        output.rightStickY = -(throttleNormalized * 2.0 - 1.0)  // Convert 0-1 to -1 to 1
+        output.rightStickX = throttleNormalized * 2.0 - 1.0  // Convert 0-1 to -1 to 1
 
         // Map buttons
         output.buttons = mapButtons(input.buttons)

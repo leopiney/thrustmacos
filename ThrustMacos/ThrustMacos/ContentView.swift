@@ -57,6 +57,10 @@ struct ContentView: View {
             Text("Thrustmaster T-Flight → Virtual Xbox Controller")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
+
+            Text("v\(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "?").\(Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "?")")
+                .font(.caption)
+                .foregroundColor(.secondary)
         }
     }
 
@@ -138,23 +142,39 @@ struct ContentView: View {
                         .monospacedDigit()
                 }
 
-                // Center - Throttle
+                // Center - Triggers (from twist)
                 VStack(spacing: 8) {
-                    Text("Throttle")
+                    Text("Triggers (Twist)")
                         .font(.caption)
                         .foregroundColor(.secondary)
 
-                    ThrottleVisualization(value: CGFloat(bridge.currentGamepadState.throttle))
-                        .frame(width: 40, height: 100)
+                    HStack(spacing: 4) {
+                        // LT
+                        VStack(spacing: 2) {
+                            Text("LT")
+                                .font(.system(size: 8))
+                                .foregroundColor(.secondary)
+                            ThrottleVisualization(value: CGFloat(bridge.currentGamepadState.brake))
+                                .frame(width: 18, height: 80)
+                        }
+                        // RT
+                        VStack(spacing: 2) {
+                            Text("RT")
+                                .font(.system(size: 8))
+                                .foregroundColor(.secondary)
+                            ThrottleVisualization(value: CGFloat(bridge.currentGamepadState.throttle))
+                                .frame(width: 18, height: 80)
+                        }
+                    }
 
-                    Text("\(Int(bridge.currentGamepadState.throttle * 100))%")
+                    Text("LT: \(Int(bridge.currentGamepadState.brake * 100))%  RT: \(Int(bridge.currentGamepadState.throttle * 100))%")
                         .font(.caption2)
                         .monospacedDigit()
                 }
 
-                // Right side - Twist/Rudder
+                // Right side - Throttle lever (mapped to R-Stick X)
                 VStack(spacing: 8) {
-                    Text("Twist (Yaw)")
+                    Text("Throttle (R-Stick)")
                         .font(.caption)
                         .foregroundColor(.secondary)
 
@@ -164,7 +184,7 @@ struct ContentView: View {
                     )
                     .frame(width: 100, height: 100)
 
-                    Text("Yaw: \(bridge.currentGamepadState.rightStickX, specifier: "%.2f")")
+                    Text("X: \(bridge.currentGamepadState.rightStickX, specifier: "%.2f")")
                         .font(.caption2)
                         .monospacedDigit()
                 }
