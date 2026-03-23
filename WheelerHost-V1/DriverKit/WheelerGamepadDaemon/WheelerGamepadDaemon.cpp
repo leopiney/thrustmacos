@@ -25,7 +25,7 @@
 #define kWheelerGamepadUserClientMethodGetState 1
 
 // Gamepad state structure (must match driver)
-struct GamepadState {
+struct __attribute__((packed)) GamepadState {
     int16_t leftStickX;      // -32768 to 32767
     int16_t leftStickY;      // -32768 to 32767
     int16_t rightStickX;     // -32768 to 32767
@@ -190,6 +190,11 @@ private:
                                         (struct sockaddr*)&clientAddr, &clientLen);
         
         if (bytesReceived == sizeof(packet)) {
+            static int pktCount = 0;
+            if (++pktCount <= 3 || pktCount % 100 == 0)
+                fprintf(stderr, "[pkt %d] steer=%.1f throttle=%.1f btn=0x%x lx=%.2f ly=%.2f\n",
+                    pktCount, packet.steerAngle, packet.throttle, packet.buttons,
+                    packet.leftStickX, packet.leftStickY);
             updateGamepadState(packet);
             sendStateToDriver();
         }
@@ -234,11 +239,16 @@ private:
             &outputSize
         );
         
-        if (ret != KERN_SUCCESS) {
+        static int callCount = 0;
+        callCount++;
+        if (ret == KERN_SUCCESS) {
+            static int okCount = 0;
+            if (++okCount <= 3 || okCount % 100 == 0)
+                fprintf(stderr, "[send ok %d/%d]\n", okCount, callCount);
+        } else {
             static int errorCount = 0;
-            if (++errorCount % 1000 == 0) { // Log every 1000th error to avoid spam
-                syslog(LOG_WARNING, "Failed to send state to driver: 0x%x (count: %d)", ret, errorCount);
-            }
+            if (++errorCount <= 10 || errorCount % 100 == 0)
+                fprintf(stderr, "[send FAIL %d/%d] ret=0x%x\n", errorCount, callCount, ret);
         }
     }
     
