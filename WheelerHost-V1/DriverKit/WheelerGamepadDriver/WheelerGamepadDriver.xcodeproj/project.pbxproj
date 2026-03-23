@@ -13,6 +13,8 @@
 		B100000004 /* WheelerGamepadUserClient.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000004; };
 		B100000005 /* DriverKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B200000030; };
 		B100000006 /* HIDDriverKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B200000031; };
+		B100000007 /* WheelerGamepadService.iig in Sources */ = {isa = PBXBuildFile; fileRef = B200000006; };
+		B100000008 /* WheelerGamepadService.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000007; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +23,8 @@
 		B200000003 /* WheelerGamepadDriver.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WheelerGamepadDriver.cpp; sourceTree = "<group>"; };
 		B200000004 /* WheelerGamepadUserClient.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WheelerGamepadUserClient.cpp; sourceTree = "<group>"; };
 		B200000005 /* WheelerGamepadTypes.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = WheelerGamepadTypes.h; sourceTree = "<group>"; };
+		B200000006 /* WheelerGamepadService.iig */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.iig; path = WheelerGamepadService.iig; sourceTree = "<group>"; };
+		B200000007 /* WheelerGamepadService.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WheelerGamepadService.cpp; sourceTree = "<group>"; };
 		B200000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B200000011 /* WheelerGamepadDriver.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WheelerGamepadDriver.entitlements; sourceTree = "<group>"; };
 		B200000020 /* WheelerGamepadDriver.dext */ = {isa = PBXFileReference; explicitFileType = "wrapper.driver-extension"; includeInIndex = 0; path = WheelerGamepadDriver.dext; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -54,6 +58,8 @@
 		B400000002 /* GamepadModule */ = {
 			isa = PBXGroup;
 			children = (
+				B200000006 /* WheelerGamepadService.iig */,
+				B200000007 /* WheelerGamepadService.cpp */,
 				B200000001 /* WheelerGamepadDriver.iig */,
 				B200000002 /* WheelerGamepadUserClient.iig */,
 				B200000003 /* WheelerGamepadDriver.cpp */,
@@ -158,6 +164,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B100000007 /* WheelerGamepadService.iig in Sources */,
+				B100000008 /* WheelerGamepadService.cpp in Sources */,
 				B100000001 /* WheelerGamepadDriver.iig in Sources */,
 				B100000002 /* WheelerGamepadUserClient.iig in Sources */,
 				B100000003 /* WheelerGamepadDriver.cpp in Sources */,

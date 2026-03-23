@@ -4,10 +4,11 @@
 
 #include "WheelerGamepadTypes.h"
 #include "WheelerGamepadUserClient.h"
+#include "WheelerGamepadService.h"
 #include "WheelerGamepadDriver.h"
 
 struct WheelerGamepadUserClient_IVars {
-    WheelerGamepadDriver *driver;
+    WheelerGamepadService *service;
 };
 
 bool WheelerGamepadUserClient::init()
@@ -32,9 +33,9 @@ kern_return_t IMPL(WheelerGamepadUserClient, Start)
     kern_return_t ret = Start(provider, SUPERDISPATCH);
     if (ret != kIOReturnSuccess) return ret;
 
-    ivars->driver = OSDynamicCast(WheelerGamepadDriver, provider);
-    if (!ivars->driver) {
-        os_log(OS_LOG_DEFAULT, "WheelerGamepadUserClient: provider not WheelerGamepadDriver");
+    ivars->service = OSDynamicCast(WheelerGamepadService, provider);
+    if (!ivars->service) {
+        os_log(OS_LOG_DEFAULT, "WheelerGamepadUserClient: provider not WheelerGamepadService");
         return kIOReturnBadArgument;
     }
     return kIOReturnSuccess;
@@ -43,7 +44,7 @@ kern_return_t IMPL(WheelerGamepadUserClient, Start)
 kern_return_t IMPL(WheelerGamepadUserClient, Stop)
 {
     os_log(OS_LOG_DEFAULT, "WheelerGamepadUserClient::Stop_Impl");
-    ivars->driver = nullptr;
+    ivars->service = nullptr;
     return Stop(provider, SUPERDISPATCH);
 }
 
@@ -58,14 +59,14 @@ kern_return_t WheelerGamepadUserClient::ExternalMethod(
 
     switch (selector) {
     case kWheelerMethodUpdateState: {
-        if (!ivars->driver) return kIOReturnNotReady;
+        if (!ivars->service || !ivars->service->GetDevice()) return kIOReturnNotReady;
         if (!arguments || !arguments->structureInput) return kIOReturnBadArgument;
 
         const void *bytes = arguments->structureInput->getBytesNoCopy();
         unsigned int len = arguments->structureInput->getLength();
         if (!bytes || len != sizeof(WheelerGamepadState)) return kIOReturnBadArgument;
 
-        return ivars->driver->updateGamepadState(bytes, len);
+        return ivars->service->GetDevice()->updateGamepadState(bytes, len);
     }
 
     case kWheelerMethodGetState:

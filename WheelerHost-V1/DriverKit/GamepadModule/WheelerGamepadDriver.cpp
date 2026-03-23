@@ -8,30 +8,76 @@
 #include "WheelerGamepadTypes.h"
 #include "WheelerGamepadDriver.h"
 
+// Xbox-compatible gamepad HID report descriptor
+// Layout: left stick (X,Y) + right stick (Rx,Ry) + triggers (Brake,Accel) + 16 buttons + hat + padding
+// Total report size: 9 bytes
 static const uint8_t kReportDescriptor[] = {
-    0x05, 0x01, 0x09, 0x05, 0xA1, 0x01,
-    // Left Stick
-    0x09, 0x01, 0xA1, 0x00,
-    0x09, 0x30, 0x09, 0x31, 0x15, 0x00, 0x26, 0xFF, 0x00,
-    0x75, 0x08, 0x95, 0x02, 0x81, 0x02, 0xC0,
-    // Right Stick
-    0x09, 0x01, 0xA1, 0x00,
-    0x09, 0x32, 0x09, 0x35, 0x15, 0x00, 0x26, 0xFF, 0x00,
-    0x75, 0x08, 0x95, 0x02, 0x81, 0x02, 0xC0,
-    // Triggers
-    0x05, 0x02, 0x09, 0xC5, 0x09, 0xC4,
-    0x15, 0x00, 0x26, 0xFF, 0x00,
-    0x75, 0x08, 0x95, 0x02, 0x81, 0x02,
+    0x05, 0x01,                   // Usage Page (Generic Desktop)
+    0x09, 0x05,                   // Usage (Game Pad)
+    0xA1, 0x01,                   // Collection (Application)
+
+    // Left Stick: X, Y (8-bit unsigned, 0-255)
+    0x09, 0x01,                   //   Usage (Pointer)
+    0xA1, 0x00,                   //   Collection (Physical)
+    0x09, 0x30,                   //     Usage (X)
+    0x09, 0x31,                   //     Usage (Y)
+    0x15, 0x00,                   //     Logical Minimum (0)
+    0x26, 0xFF, 0x00,             //     Logical Maximum (255)
+    0x75, 0x08,                   //     Report Size (8)
+    0x95, 0x02,                   //     Report Count (2)
+    0x81, 0x02,                   //     Input (Data, Variable, Absolute)
+    0xC0,                         //   End Collection
+
+    // Right Stick: Z, Rz (8-bit unsigned, 0-255) — GCController requires Z/Rz, not Rx/Ry
+    0x09, 0x01,                   //   Usage (Pointer)
+    0xA1, 0x00,                   //   Collection (Physical)
+    0x09, 0x32,                   //     Usage (Z)
+    0x09, 0x35,                   //     Usage (Rz)
+    0x15, 0x00,                   //     Logical Minimum (0)
+    0x26, 0xFF, 0x00,             //     Logical Maximum (255)
+    0x75, 0x08,                   //     Report Size (8)
+    0x95, 0x02,                   //     Report Count (2)
+    0x81, 0x02,                   //     Input (Data, Variable, Absolute)
+    0xC0,                         //   End Collection
+
+    // Triggers: Brake (LT), Accelerator (RT) (8-bit unsigned, 0-255)
+    0x05, 0x02,                   //   Usage Page (Simulation Controls)
+    0x09, 0xC5,                   //     Usage (Brake)
+    0x09, 0xC4,                   //     Usage (Accelerator)
+    0x15, 0x00,                   //     Logical Minimum (0)
+    0x26, 0xFF, 0x00,             //     Logical Maximum (255)
+    0x75, 0x08,                   //     Report Size (8)
+    0x95, 0x02,                   //     Report Count (2)
+    0x81, 0x02,                   //     Input (Data, Variable, Absolute)
+
     // 16 Buttons
-    0x05, 0x09, 0x19, 0x01, 0x29, 0x10,
-    0x15, 0x00, 0x25, 0x01, 0x75, 0x01, 0x95, 0x10, 0x81, 0x02,
-    // Hat switch
-    0x05, 0x01, 0x09, 0x39, 0x15, 0x00, 0x25, 0x07,
-    0x35, 0x00, 0x46, 0x3B, 0x01, 0x65, 0x14,
-    0x75, 0x04, 0x95, 0x01, 0x81, 0x42,
-    // Padding
-    0x75, 0x04, 0x95, 0x01, 0x81, 0x01,
-    0xC0
+    0x05, 0x09,                   //   Usage Page (Button)
+    0x19, 0x01,                   //     Usage Minimum (Button 1)
+    0x29, 0x10,                   //     Usage Maximum (Button 16)
+    0x15, 0x00,                   //     Logical Minimum (0)
+    0x25, 0x01,                   //     Logical Maximum (1)
+    0x75, 0x01,                   //     Report Size (1)
+    0x95, 0x10,                   //     Report Count (16)
+    0x81, 0x02,                   //     Input (Data, Variable, Absolute)
+
+    // Hat Switch (4-bit, 0-7 directions, null state for center)
+    0x05, 0x01,                   //   Usage Page (Generic Desktop)
+    0x09, 0x39,                   //     Usage (Hat Switch)
+    0x15, 0x00,                   //     Logical Minimum (0)
+    0x25, 0x07,                   //     Logical Maximum (7)
+    0x35, 0x00,                   //     Physical Minimum (0)
+    0x46, 0x3B, 0x01,             //     Physical Maximum (315)
+    0x65, 0x14,                   //     Unit (Degrees)
+    0x75, 0x04,                   //     Report Size (4)
+    0x95, 0x01,                   //     Report Count (1)
+    0x81, 0x42,                   //     Input (Data, Variable, Absolute, Null State)
+
+    // Padding (4 bits to complete the byte)
+    0x75, 0x04,                   //     Report Size (4)
+    0x95, 0x01,                   //     Report Count (1)
+    0x81, 0x01,                   //     Input (Constant)
+
+    0xC0                          // End Collection
 };
 
 struct WheelerGamepadDriver_IVars {
@@ -58,73 +104,46 @@ void WheelerGamepadDriver::free()
     super::free();
 }
 
-// IPC methods use IMPL macro
-kern_return_t IMPL(WheelerGamepadDriver, Start)
-{
-    os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver::Start_Impl");
-    kern_return_t ret = Start(provider, SUPERDISPATCH);
-    if (ret != kIOReturnSuccess) {
-        os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver: super::Start failed: 0x%x", ret);
-        return ret;
-    }
-    ret = RegisterService();
-    if (ret != kIOReturnSuccess) {
-        os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver: RegisterService failed: 0x%x", ret);
-    }
-    return kIOReturnSuccess;
-}
+// No Start/Stop/NewUserClient override — IOUserHIDDevice manages the full lifecycle.
+// It calls handleStart(), newDeviceDescription(), newReportDescriptor() internally.
+// NewUserClient is handled by WheelerGamepadService (the parent IOService).
 
-kern_return_t IMPL(WheelerGamepadDriver, Stop)
-{
-    os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver::Stop_Impl");
-    return Stop(provider, SUPERDISPATCH);
-}
-
-kern_return_t IMPL(WheelerGamepadDriver, NewUserClient)
-{
-    os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver::NewUserClient type=%u", type);
-    IOService *client = nullptr;
-    kern_return_t ret = Create(this, "WheelerGamepadUserClientProperties", &client);
-    if (ret != kIOReturnSuccess) {
-        os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver: Create user client failed: 0x%x", ret);
-        return ret;
-    }
-    *userClient = (IOUserClient *)client;
-    if (!*userClient) {
-        client->release();
-        return kIOReturnError;
-    }
-    return kIOReturnSuccess;
-}
-
-// LOCALONLY methods - direct override
+// LOCALONLY methods — called by IOUserHIDDevice::Start internally
 bool WheelerGamepadDriver::handleStart(IOService *provider)
 {
     os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver::handleStart");
     kern_return_t ret = IOBufferMemoryDescriptor::Create(
         kIOMemoryDirectionInOut, sizeof(WheelerHIDReport), 0, &ivars->reportBuffer);
     if (ret != kIOReturnSuccess) {
-        os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver: Failed to create report buffer");
+        os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver: Failed to create report buffer: 0x%x", ret);
         return false;
     }
+    os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver::handleStart succeeded");
     return true;
 }
 
 OSDictionary *WheelerGamepadDriver::newDeviceDescription()
 {
     os_log(OS_LOG_DEFAULT, "WheelerGamepadDriver::newDeviceDescription");
-    auto desc = OSDictionary::withCapacity(10);
+    auto desc = OSDictionary::withCapacity(12);
     if (!desc) return nullptr;
 
-    OSObjectPtr vid = OSNumber::withNumber((uint64_t)0x045E, 32);
-    OSObjectPtr pid = OSNumber::withNumber((uint64_t)0x028E, 32);
+    // Tell IOHIDDevice to call registerService() and set up default HID behavior
+    desc->setObject("RegisterService", kOSBooleanTrue);
+    desc->setObject("HIDDefaultBehavior", kOSBooleanTrue);
+
+    // Xbox 360 Controller identity
+    OSObjectPtr vid = OSNumber::withNumber((uint64_t)0x045E, 32);  // Microsoft
+    OSObjectPtr pid = OSNumber::withNumber((uint64_t)0x028E, 32);  // Xbox 360 Controller
     OSObjectPtr ver = OSNumber::withNumber((uint64_t)0x0110, 32);
     OSObjectPtr cc  = OSNumber::withNumber((uint64_t)0, 32);
     OSObjectPtr loc = OSNumber::withNumber((uint64_t)0x99000000, 32);
     OSObjectPtr mfr = OSString::withCString("ThrustMacos Bridge");
     OSObjectPtr prd = OSString::withCString("Virtual Xbox Controller");
     OSObjectPtr ser = OSString::withCString("THRUSTMACOS001");
+    OSObjectPtr tsp = OSString::withCString("Virtual");
 
+    // Usage pair: Generic Desktop / Game Pad
     auto uPage = OSNumber::withNumber((uint64_t)kHIDPage_GenericDesktop, 32);
     auto uUsage = OSNumber::withNumber((uint64_t)kHIDUsage_GD_GamePad, 32);
     auto pair = OSDictionary::withCapacity(2);
@@ -143,6 +162,7 @@ OSDictionary *WheelerGamepadDriver::newDeviceDescription()
     desc->setObject(kIOHIDManufacturerKey, mfr);
     desc->setObject(kIOHIDProductKey, prd);
     desc->setObject(kIOHIDSerialNumberKey, ser);
+    desc->setObject(kIOHIDTransportKey, tsp);
     if (pairs) desc->setObject(kIOHIDDeviceUsagePairsKey, pairs);
 
     OSSafeReleaseNULL(uPage);

@@ -10,11 +10,12 @@ class WheelerGamepadDriver : public IOUserHIDDevice
 public:
     virtual bool init() override;
     virtual void free() override;
-    virtual kern_return_t Start(IOService * provider) override;
-    virtual kern_return_t Stop(IOService * provider) override;
-    virtual kern_return_t NewUserClient(uint32_t type, IOUserClient ** userClient) override;
 
-    // LOCALONLY overrides from IOUserHIDDevice
+    // We must NOT override Start/Stop on IOUserHIDDevice subclasses.
+    // IOUserHIDDevice::Start internally calls handleStart, newDeviceDescription,
+    // newReportDescriptor, and registerService. Overriding breaks this chain.
+
+    // LOCALONLY overrides from IOUserHIDDevice — this is the correct pattern
     virtual bool handleStart(IOService * provider) LOCALONLY;
     virtual OSDictionary * newDeviceDescription() LOCALONLY;
     virtual OSData * newReportDescriptor() LOCALONLY;
