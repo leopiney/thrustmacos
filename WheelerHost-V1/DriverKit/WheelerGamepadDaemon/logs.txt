@@ -1,0 +1,18 @@
+    | +-o WheelerGamepadService  <class IOUserService, id 0x1000014a0, registered, matched, active, busy 0 (5 ms), retain 9>
+    |   |   "CFBundleIdentifier" = "com.leopiney.ThrustMacos.WheelerGamepadDriver"
+    |   |   "VirtualDeviceProperties" = {"IOClass"="AppleUserHIDDevice","IOUserClass"="WheelerGamepadDriver"}
+    |   |   "IOMatchedPersonality" = {"IOClass"="IOUserService","CFBundleIdentifier"="com.leopiney.ThrustMacos.WheelerGamepadDriver","IOProviderClass"="IOUserResources","IOUserServerCDHash"="a6afe4930c765472153d5dc162c0ba776d645fa5","VirtualDeviceProperties"={"IOClass"="AppleUserHIDDevice","IOUserClass"="WheelerGamepadDriver"},"IOResourceMatch"="IOKit","IOUserServerName"="com.leopiney.ThrustMacos.WheelerGamepadDriver","IOMatchCategory"="com.leopiney.ThrustMacos.WheelerGamepadDriver","UserClientProperties"={"IOClass"="IOUserUserClient","IOUserClass"="WheelerGamepadUserClient"},"IOPersonalityPublisher"="com.leopiney.ThrustMacos.WheelerGamepadDriver","kOSBundleDextUniqueIdentifier"=<900f950a117eef9e236925ef7fa197c2d18e98da5427109d0b32fd1591b7b317>,"CFBundleIdentifierKernel"="com.apple.kpi.iokit","IOUserClass"="WheelerGamepadService"}
+    |   |   "IOUserServerName" = "com.leopiney.ThrustMacos.WheelerGamepadDriver"
+    |   |   "IOMatchCategory" = "com.leopiney.ThrustMacos.WheelerGamepadDriver"
+    |   |   "UserClientProperties" = {"IOClass"="IOUserUserClient","IOUserClass"="WheelerGamepadUserClient"}
+    |   |   "IOUserClasses" = ("WheelerGamepadService","IOService","OSObject")
+    |   |   "IOPersonalityPublisher" = "com.leopiney.ThrustMacos.WheelerGamepadDriver"
+    |   |   "IOUserClass" = "WheelerGamepadService"
+    |   +-o WheelerGamepadDriver  <class AppleUserHIDDevice, id 0x1000014a2, registered, matched, active, busy 0 (5 ms), retain 15>
+    |     |   "IOUserClasses" = ("WheelerGamepadDriver","IOUserHIDDevice","IOHIDDevice","IOService","OSObject")
+    |     |   "IOUserServerName" = "com.leopiney.ThrustMacos.WheelerGamepadDriver"
+    |     |   "CFBundleIdentifier" = "com.leopiney.ThrustMacos.WheelerGamepadDriver"
+    |     |   "IOUserClass" = "WheelerGamepadDriver"
+    +-o IOUserServer(com.leopiney.ThrustMacos.WheelerGamepadDriver-0x1000014a0)  <class IOUserServer, id 0x1000014a1, registered, matched, active, busy 0 (0 ms), retain 12>
+          "IOUserClientCreator" = "pid 4763, WheelerGamepadDr"
+          "IOUserServerName" = "com.leopiney.ThrustMacos.WheelerGamepadDriver"
