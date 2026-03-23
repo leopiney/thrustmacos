@@ -20,7 +20,7 @@
 #include <CoreFoundation/CoreFoundation.h>
 
 // Wheeler Gamepad Driver constants
-#define kWheelerGamepadDriverClassName "WheelerGamepadDriver"
+#define kWheelerGamepadDriverClassName "WheelerGamepadService"
 #define kWheelerGamepadUserClientMethodSetState 0
 #define kWheelerGamepadUserClientMethodGetState 1
 
@@ -104,29 +104,34 @@ public:
     
 private:
     bool connectToDriver() {
-        // Create matching dictionary for our driver
-        CFMutableDictionaryRef matchingDict = IOServiceMatching(kWheelerGamepadDriverClassName);
-        if (!matchingDict) {
-            syslog(LOG_ERR, "Failed to create matching dictionary");
-            return false;
+        // Match by IORegistry entry name — IOServiceNameMatching matches the
+        // IORegistryEntry name, which for DriverKit services is the IOUserClass name
+        CFMutableDictionaryRef matchingDict = IOServiceNameMatching(kWheelerGamepadDriverClassName);
+        if (matchingDict) {
+            m_service = IOServiceGetMatchingService(kIOMainPortDefault, matchingDict);
         }
-        
-        // Find the service
-        m_service = IOServiceGetMatchingService(kIOMasterPortDefault, matchingDict);
-        if (m_service == 0) {
+
+        if (m_service != 0) {
+            io_name_t name;
+            IORegistryEntryGetName(m_service, name);
+            fprintf(stderr, "Found service: %s (id=0x%x)\n", name, m_service);
+        } else {
+            fprintf(stderr, "Wheeler gamepad service not found. Is the dext loaded?\n");
             syslog(LOG_ERR, "Wheeler gamepad driver not found. Is the DriverKit extension loaded?");
             return false;
         }
-        
+
         // Open connection to the service
         kern_return_t ret = IOServiceOpen(m_service, mach_task_self(), 0, &m_connection);
         if (ret != KERN_SUCCESS) {
+            fprintf(stderr, "IOServiceOpen failed: 0x%x\n", ret);
             syslog(LOG_ERR, "Failed to open connection to driver: 0x%x", ret);
             IOObjectRelease(m_service);
             m_service = 0;
             return false;
         }
-        
+
+        fprintf(stderr, "Connected to Wheeler gamepad driver successfully!\n");
         syslog(LOG_INFO, "Connected to Wheeler gamepad driver");
         return true;
     }

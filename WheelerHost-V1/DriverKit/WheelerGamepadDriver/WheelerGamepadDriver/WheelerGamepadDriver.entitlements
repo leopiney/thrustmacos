@@ -14,17 +14,12 @@
     <!-- Only needed if you want *any* third-party apps to connect, 
          otherwise you can safely drop this key -->
     <key>com.apple.developer.driverkit.allow-third-party-userclients</key>
-    <false/>
+    <true/>
 
     <key>com.apple.developer.driverkit.family.hid.device</key>
     <true/>
 
     <key>com.apple.developer.driverkit.transport.hid</key>
     <true/>
-
-    <key>com.apple.developer.driverkit.userclient-access</key>
-    <array>
-        <string>J866WVV5SP.com.alphacurve.WheelerHIDDriver</string>
-    </array>
 </dict>
 </plist>
