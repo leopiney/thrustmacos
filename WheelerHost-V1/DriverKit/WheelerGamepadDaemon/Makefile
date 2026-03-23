@@ -22,10 +22,14 @@ $(TARGET): $(SOURCE)
 clean:
 	rm -f $(TARGET)
 
+ENTITLEMENTS = WheelerGamepadDaemon.entitlements
+
 install: $(TARGET)
 	@echo "Installing Wheeler Gamepad Daemon..."
 	sudo cp $(TARGET) $(INSTALL_DIR)/
 	sudo chmod +x $(INSTALL_DIR)/$(TARGET)
+	@echo "Signing daemon with entitlements..."
+	sudo codesign --force --sign "DriverKit Dev" --entitlements $(ENTITLEMENTS) $(INSTALL_DIR)/$(TARGET)
 	@echo "Installing launch daemon plist..."
 	sudo cp $(PLIST_FILE) $(LAUNCHD_DIR)/$(PLIST_FILE)
 	sudo chmod 644 $(LAUNCHD_DIR)/$(PLIST_FILE)

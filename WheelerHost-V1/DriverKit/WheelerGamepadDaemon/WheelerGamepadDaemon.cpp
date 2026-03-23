@@ -217,11 +217,24 @@ private:
         m_currentState.rightStickX = (int16_t)(packet.rightStickX * 32767);
         m_currentState.rightStickY = (int16_t)(packet.rightStickY * 32767);
         
-        // Button mapping
-        m_currentState.buttons = (uint16_t)(packet.buttons & 0xFFFF);
-        
-        // D-pad (extract from buttons if needed)
-        m_currentState.dpad = 0; // Center by default
+        // D-pad (extract from button bitmask before masking buttons)
+        bool dUp    = (packet.buttons & 0x0400) != 0;
+        bool dDown  = (packet.buttons & 0x0800) != 0;
+        bool dLeft  = (packet.buttons & 0x1000) != 0;
+        bool dRight = (packet.buttons & 0x2000) != 0;
+
+        if (dUp && dRight)       m_currentState.dpad = 2; // NE
+        else if (dUp && dLeft)   m_currentState.dpad = 8; // NW
+        else if (dDown && dRight) m_currentState.dpad = 4; // SE
+        else if (dDown && dLeft) m_currentState.dpad = 6; // SW
+        else if (dUp)            m_currentState.dpad = 1; // N
+        else if (dRight)         m_currentState.dpad = 3; // E
+        else if (dDown)          m_currentState.dpad = 5; // S
+        else if (dLeft)          m_currentState.dpad = 7; // W
+        else                     m_currentState.dpad = 0; // Center
+
+        // Button mapping (mask out D-pad bits, keep action buttons)
+        m_currentState.buttons = (uint16_t)(packet.buttons & 0x03FF);
     }
     
     void sendStateToDriver() {

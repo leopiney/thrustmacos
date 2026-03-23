@@ -80,12 +80,12 @@ struct MappingConfiguration {
 
     // Button mappings (T-Flight button index -> GamepadButton)
     var buttonMappings: [Int: GamepadButton] = [
-        1: .a,              // Trigger
-        2: .b,              // Button 2
-        3: .x,              // Button 3
-        4: .y,              // Button 4
-        5: .leftBumper,     // L1
-        6: .rightBumper,    // R1
+        1: .leftBumper,     // L1
+        2: .rightBumper,    // R1
+        3: .dpadDown,       // Arrow Down
+        4: .dpadUp,         // Arrow Up
+        5: .dpadLeft,       // Arrow Left
+        6: .dpadRight,      // Arrow Right
         7: .back,           // Select
         8: .start,          // Start
         9: .leftStick,      // L3
@@ -151,7 +151,9 @@ class InputMapper {
         )
         output.leftStickY = pitchNormalized
 
-        // Map twist (Yaw) -> Right Stick X
+        // Map twist (Yaw) -> L2/R2 triggers
+        // Center (0.5 raw / 0.0 normalized) = no trigger
+        // Positive (toward 1.0) = L2, Negative (toward 0.0) = R2
         let yawNormalized = normalizeAxis(
             value: input.twist,
             center: 128,
@@ -160,15 +162,23 @@ class InputMapper {
             invert: configuration.invertYaw,
             sensitivity: configuration.twistSensitivity
         )
-        output.rightStickX = yawNormalized
+        if yawNormalized > 0 {
+            output.brake = yawNormalized       // L2 (leftTrigger in daemon)
+            output.throttle = 0.0
+        } else if yawNormalized < 0 {
+            output.throttle = -yawNormalized   // R2 (rightTrigger in daemon)
+            output.brake = 0.0
+        } else {
+            output.brake = 0.0
+            output.throttle = 0.0
+        }
 
-        // Map throttle -> Throttle / Right Stick Y
+        // Map throttle lever -> Right Stick Y
         let throttleNormalized = normalizeThrottle(
             value: input.throttle,
             invert: configuration.invertThrottle,
             deadZone: configuration.throttleDeadZone
         )
-        output.throttle = throttleNormalized
         output.rightStickY = -(throttleNormalized * 2.0 - 1.0)  // Convert 0-1 to -1 to 1
 
         // Map buttons
