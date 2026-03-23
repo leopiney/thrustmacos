@@ -28,6 +28,11 @@ struct ContentView: View {
 
             Divider()
 
+            // Raw Input Debug
+            rawInputSection
+
+            Divider()
+
             // Controls
             controlsSection
 
@@ -208,6 +213,95 @@ struct ContentView: View {
         .padding()
         .background(Color.gray.opacity(0.05))
         .cornerRadius(12)
+    }
+
+    // MARK: - Raw Input Section
+
+    @State private var showRawInput = false
+
+    private var rawInputSection: some View {
+        VStack(spacing: 8) {
+            Button(action: { showRawInput.toggle() }) {
+                HStack {
+                    Text("Raw T-Flight Input")
+                        .font(.headline)
+                    Spacer()
+                    Image(systemName: showRawInput ? "chevron.up" : "chevron.down")
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+
+            if showRawInput {
+                let raw = bridge.currentTFlightState
+
+                VStack(alignment: .leading, spacing: 8) {
+                    // Axes
+                    Text("Axes").font(.caption).foregroundColor(.secondary)
+                    HStack(spacing: 16) {
+                        rawValueBox("X (Roll)", raw.joystickX)
+                        rawValueBox("Y (Pitch)", raw.joystickY)
+                        rawValueBox("Twist", raw.twist)
+                        rawValueBox("Throttle", raw.throttle)
+                        rawValueBox("Hat", raw.hatSwitch)
+                    }
+
+                    Divider()
+
+                    // Buttons - show raw bitmask and individual buttons
+                    Text("Buttons (raw: 0x\(String(raw.buttons, radix: 16, uppercase: true)))")
+                        .font(.caption).foregroundColor(.secondary)
+
+                    // Show buttons in rows of 8
+                    let buttonCount = 16
+                    VStack(spacing: 4) {
+                        ForEach(0..<2, id: \.self) { row in
+                            HStack(spacing: 6) {
+                                ForEach(0..<8, id: \.self) { col in
+                                    let idx = row * 8 + col
+                                    if idx < buttonCount {
+                                        let isPressed = (raw.buttons & UInt32(1 << idx)) != 0
+                                        VStack(spacing: 1) {
+                                            Text("B\(idx + 1)")
+                                                .font(.system(size: 7))
+                                                .foregroundColor(.secondary)
+                                            RoundedRectangle(cornerRadius: 3)
+                                                .fill(isPressed ? Color.green : Color.gray.opacity(0.2))
+                                                .frame(width: 28, height: 18)
+                                                .overlay(
+                                                    Text(isPressed ? "ON" : "")
+                                                        .font(.system(size: 7, weight: .bold))
+                                                        .foregroundColor(.white)
+                                                )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                .padding(8)
+                .background(Color.gray.opacity(0.05))
+                .cornerRadius(8)
+            }
+        }
+        .padding(.horizontal)
+    }
+
+    private func rawValueBox(_ label: String, _ value: Int) -> some View {
+        VStack(spacing: 2) {
+            Text(label)
+                .font(.system(size: 8))
+                .foregroundColor(.secondary)
+            Text("\(value)")
+                .font(.system(size: 14, design: .monospaced))
+                .fontWeight(.medium)
+                .frame(minWidth: 40)
+                .padding(.horizontal, 6)
+                .padding(.vertical, 2)
+                .background(Color.gray.opacity(0.1))
+                .cornerRadius(4)
+        }
     }
 
     // MARK: - Controls Section
