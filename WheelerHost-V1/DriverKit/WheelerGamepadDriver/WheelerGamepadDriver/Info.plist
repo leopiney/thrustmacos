@@ -27,7 +27,7 @@
 			<key>CFBundleIdentifier</key>
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 			<key>IOClass</key>
-			<string>WheelerGamepadDriver</string>
+			<string>IOUserService</string>
 			<key>IOMatchCategory</key>
 			<string>WheelerGamepadDriver</string>
 			<key>IOProviderClass</key>
