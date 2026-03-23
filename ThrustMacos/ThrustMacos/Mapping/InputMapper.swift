@@ -27,14 +27,14 @@ struct GamepadButton: OptionSet {
     static let dpadRight    = GamepadButton(rawValue: 0x2000)
 }
 
-/// Standard gamepad state (matching Wheeler UDP protocol)
+/// Semantic gamepad state — used for UI display and internal processing.
+/// The HID report builder converts this to raw bytes for the virtual controller.
 struct GamepadState: Equatable {
-    // Wheeler-specific inputs for racing/flight
-    var steeringAngle: Float = 0.0     // -900 to 900 degrees
-    var throttle: Float = 0.0          // 0.0 to 1.0
-    var brake: Float = 0.0             // 0.0 to 1.0
+    // Triggers (0.0 to 1.0)
+    var leftTrigger: Float = 0.0       // LT
+    var rightTrigger: Float = 0.0      // RT
 
-    // Standard gamepad buttons
+    // Standard gamepad buttons (bits 0-9 = action buttons, bits 10-13 = d-pad)
     var buttons: UInt32 = 0
 
     // Analog sticks (-1.0 to 1.0)
@@ -43,18 +43,117 @@ struct GamepadState: Equatable {
     var rightStickX: Float = 0.0
     var rightStickY: Float = 0.0
 
-    // Helper to check button state
+    // Legacy aliases for UI compatibility
+    var throttle: Float { rightTrigger }
+    var brake: Float { leftTrigger }
+    var steeringAngle: Float = 0.0     // For UI display only
+
     func isPressed(_ button: GamepadButton) -> Bool {
         return (buttons & button.rawValue) != 0
     }
 
-    // Helper to set button state
     mutating func setButton(_ button: GamepadButton, pressed: Bool) {
         if pressed {
             buttons |= button.rawValue
         } else {
             buttons &= ~button.rawValue
         }
+    }
+}
+
+// MARK: - Raw HID Report (9 bytes, sent to daemon/driver)
+
+/// Raw 9-byte HID report matching the virtual Xbox controller's HID descriptor.
+/// The driver and daemon are dumb passthrough — all mapping logic is here.
+///
+/// Byte layout (confirmed working with gamepad testers):
+///   0: Left Stick X   (0-255, 128=center)  — HID X
+///   1: Left Stick Y   (0-255, 128=center)  — HID Y
+///   2: Left Trigger    (0-255, 0=released)  — HID Z
+///   3: Right Trigger   (0-255, 0=released)  — HID Rz
+///   4: Right Stick X   (0-255, 128=center)  — HID Brake
+///   5: Right Stick Y   (0-255, 128=center)  — HID Accelerator
+///   6-7: Buttons       (16-bit, 1=A 2=B 3=X 4=Y 5=LB 6=RB 7=Back 8=Start 9=LSB 10=RSB 11=Guide)
+///   8: Hat switch      (lower 4 bits: 0-7=direction, 0xF=center)
+struct XboxHIDReport {
+    static let size = 9
+
+    static let neutral: XboxHIDReport = XboxHIDReport()
+
+    var leftStickX: UInt8 = 128
+    var leftStickY: UInt8 = 128
+    var leftTrigger: UInt8 = 0
+    var rightTrigger: UInt8 = 0
+    var rightStickX: UInt8 = 128
+    var rightStickY: UInt8 = 128
+    var buttons: UInt16 = 0
+    var hatSwitch: UInt8 = 0x0F  // center
+
+    /// Build from semantic GamepadState
+    static func from(_ state: GamepadState) -> XboxHIDReport {
+        var report = XboxHIDReport()
+
+        // Sticks: float -1..1 → uint8 0..255 (128 = center)
+        report.leftStickX  = floatToStick(state.leftStickX)
+        report.leftStickY  = floatToStick(state.leftStickY)
+        report.rightStickX = floatToStick(state.rightStickX)
+        report.rightStickY = floatToStick(state.rightStickY)
+
+        // Triggers: float 0..1 → uint8 0..255
+        report.leftTrigger  = floatToTrigger(state.leftTrigger)
+        report.rightTrigger = floatToTrigger(state.rightTrigger)
+
+        // Buttons: strip d-pad bits (10-13), keep action buttons (0-9)
+        report.buttons = UInt16(state.buttons & 0x03FF)
+
+        // D-pad: convert button flags to hat switch value
+        report.hatSwitch = dpadToHat(state.buttons)
+
+        return report
+    }
+
+    /// Serialize to 9 raw bytes for UDP transmission
+    func toData() -> Data {
+        var data = Data(count: XboxHIDReport.size)
+        data[0] = leftStickX
+        data[1] = leftStickY
+        data[2] = leftTrigger
+        data[3] = rightTrigger
+        data[4] = rightStickX
+        data[5] = rightStickY
+        data[6] = UInt8(buttons & 0xFF)
+        data[7] = UInt8((buttons >> 8) & 0xFF)
+        data[8] = hatSwitch
+        return data
+    }
+
+    // MARK: - Conversion Helpers
+
+    private static func floatToStick(_ value: Float) -> UInt8 {
+        let clamped = max(-1.0, min(1.0, value))
+        return UInt8(((clamped + 1.0) * 0.5 * 255.0).rounded())
+    }
+
+    private static func floatToTrigger(_ value: Float) -> UInt8 {
+        let clamped = max(0.0, min(1.0, value))
+        return UInt8((clamped * 255.0).rounded())
+    }
+
+    private static func dpadToHat(_ buttons: UInt32) -> UInt8 {
+        let up    = (buttons & GamepadButton.dpadUp.rawValue) != 0
+        let down  = (buttons & GamepadButton.dpadDown.rawValue) != 0
+        let left  = (buttons & GamepadButton.dpadLeft.rawValue) != 0
+        let right = (buttons & GamepadButton.dpadRight.rawValue) != 0
+
+        if up && right { return 1 }       // NE
+        if up && left  { return 7 }       // NW
+        if down && right { return 3 }     // SE
+        if down && left { return 5 }      // SW
+        if up    { return 0 }             // N
+        if right { return 2 }             // E
+        if down  { return 4 }             // S
+        if left  { return 6 }             // W
+        return 0x0F                       // Center
     }
 }
 
@@ -163,14 +262,14 @@ class InputMapper {
             sensitivity: configuration.twistSensitivity
         )
         if yawNormalized > 0 {
-            output.brake = yawNormalized       // L2 (leftTrigger in daemon)
-            output.throttle = 0.0
+            output.leftTrigger = yawNormalized    // LT
+            output.rightTrigger = 0.0
         } else if yawNormalized < 0 {
-            output.throttle = -yawNormalized   // R2 (rightTrigger in daemon)
-            output.brake = 0.0
+            output.rightTrigger = -yawNormalized  // RT
+            output.leftTrigger = 0.0
         } else {
-            output.brake = 0.0
-            output.throttle = 0.0
+            output.leftTrigger = 0.0
+            output.rightTrigger = 0.0
         }
 
         // Map throttle lever -> Right Stick X (full left = 0%, full right = 100%)

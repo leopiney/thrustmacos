@@ -2,7 +2,7 @@
 //  WheelerUDPClient.swift
 //  ThrustMacos
 //
-//  Sends gamepad state to WheelerHost daemon via UDP
+//  Sends raw 9-byte HID reports to WheelerHost daemon via UDP
 //
 
 import Foundation
@@ -22,7 +22,6 @@ class WheelerUDPClient {
     private(set) var packetsSent: UInt64 = 0
     private(set) var lastError: Error?
 
-    // Connection state callback
     var onConnectionStateChanged: ((Bool) -> Void)?
 
     // MARK: - Initialization
@@ -38,7 +37,6 @@ class WheelerUDPClient {
 
     // MARK: - Connection Management
 
-    /// Connect to the WheelerHost daemon
     func connect() {
         guard connection == nil else { return }
 
@@ -50,14 +48,14 @@ class WheelerUDPClient {
         connection?.stateUpdateHandler = { [weak self] state in
             switch state {
             case .ready:
-                print("✅ Connected to WheelerHost daemon at \(self?.host ?? ""):\(self?.port.rawValue ?? 0)")
+                print("Connected to WheelerHost daemon at \(self?.host ?? ""):\(self?.port.rawValue ?? 0)")
                 self?.isConnected = true
                 DispatchQueue.main.async {
                     self?.onConnectionStateChanged?(true)
                 }
 
             case .failed(let error):
-                print("❌ UDP connection failed: \(error)")
+                print("UDP connection failed: \(error)")
                 self?.lastError = error
                 self?.isConnected = false
                 DispatchQueue.main.async {
@@ -65,14 +63,13 @@ class WheelerUDPClient {
                 }
 
             case .cancelled:
-                print("🔌 UDP connection cancelled")
                 self?.isConnected = false
                 DispatchQueue.main.async {
                     self?.onConnectionStateChanged?(false)
                 }
 
             case .waiting(let error):
-                print("⏳ UDP connection waiting: \(error)")
+                print("UDP connection waiting: \(error)")
 
             default:
                 break
@@ -82,62 +79,27 @@ class WheelerUDPClient {
         connection?.start(queue: queue)
     }
 
-    /// Disconnect from the daemon
     func disconnect() {
         connection?.cancel()
         connection = nil
         isConnected = false
-        print("🔌 Disconnected from WheelerHost daemon")
     }
 
     // MARK: - Sending Data
 
-    /// Send gamepad state to the WheelerHost daemon
-    /// Uses the Wheeler UDP protocol format
-    func send(state: GamepadState) {
+    /// Send a raw 9-byte HID report to the daemon
+    func send(report: XboxHIDReport) {
         guard let connection = connection, isConnected else {
             return
         }
 
-        // Pack data into Wheeler UDP protocol format
-        // struct WheelerUDPPacket {
-        //     float steerAngle;        // Steering angle in degrees
-        //     float throttle;          // Throttle 0.0 to 1.0
-        //     float brake;             // Brake 0.0 to 1.0
-        //     uint32_t buttons;        // Button bitmask
-        //     float leftStickX;        // Left stick X (-1.0 to 1.0)
-        //     float leftStickY;        // Left stick Y (-1.0 to 1.0)
-        //     float rightStickX;       // Right stick X (-1.0 to 1.0)
-        //     float rightStickY;       // Right stick Y (-1.0 to 1.0)
-        // };
+        let data = report.toData()
 
-        var packet = Data(capacity: 32)
-
-        // Append floats and uint32 in little-endian format
-        var steerAngle = state.steeringAngle
-        var throttle = state.throttle
-        var brake = state.brake
-        var buttons = state.buttons
-        var leftStickX = state.leftStickX
-        var leftStickY = state.leftStickY
-        var rightStickX = state.rightStickX
-        var rightStickY = state.rightStickY
-
-        packet.append(Data(bytes: &steerAngle, count: 4))
-        packet.append(Data(bytes: &throttle, count: 4))
-        packet.append(Data(bytes: &brake, count: 4))
-        packet.append(Data(bytes: &buttons, count: 4))
-        packet.append(Data(bytes: &leftStickX, count: 4))
-        packet.append(Data(bytes: &leftStickY, count: 4))
-        packet.append(Data(bytes: &rightStickX, count: 4))
-        packet.append(Data(bytes: &rightStickY, count: 4))
-
-        connection.send(content: packet, completion: .contentProcessed { [weak self] error in
+        connection.send(content: data, completion: .contentProcessed { [weak self] error in
             if let error = error {
                 self?.lastError = error
-                // Only log errors occasionally to avoid spam
                 if self?.packetsSent ?? 0 % 1000 == 0 {
-                    print("⚠️ UDP send error: \(error)")
+                    print("UDP send error: \(error)")
                 }
             } else {
                 self?.packetsSent += 1
@@ -145,14 +107,13 @@ class WheelerUDPClient {
         })
     }
 
-    /// Send a neutral/reset state
+    /// Send a neutral/reset report (all centered, nothing pressed)
     func sendNeutral() {
-        send(state: GamepadState())
+        send(report: .neutral)
     }
 
     // MARK: - Status
 
-    /// Get connection status string
     var statusDescription: String {
         if isConnected {
             return "Connected to \(host):\(port.rawValue) (Packets: \(packetsSent))"
@@ -166,37 +127,31 @@ class WheelerUDPClient {
 
 // MARK: - Mock UDP Client for Testing
 
-/// Mock UDP client that logs packets instead of sending them
 class MockWheelerUDPClient: WheelerUDPClient {
 
-    private(set) var lastSentState: GamepadState?
+    private(set) var lastSentReport: XboxHIDReport?
     var logPackets = false
 
     override func connect() {
-        print("🎭 [Mock] Simulating connection to WheelerHost daemon")
-        // Simulate immediate connection
+        print("[Mock] Simulating connection to WheelerHost daemon")
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
             self?.onConnectionStateChanged?(true)
         }
     }
 
     override func disconnect() {
-        print("🎭 [Mock] Simulating disconnection")
         onConnectionStateChanged?(false)
     }
 
-    override func send(state: GamepadState) {
-        lastSentState = state
+    override func send(report: XboxHIDReport) {
+        lastSentReport = report
 
         if logPackets {
             print("""
-            🎭 [Mock] UDP Packet:
-              Steering: \(String(format: "%.1f°", state.steeringAngle))
-              Throttle: \(String(format: "%.0f%%", state.throttle * 100))
-              Brake: \(String(format: "%.0f%%", state.brake * 100))
-              L-Stick: (\(String(format: "%.2f", state.leftStickX)), \(String(format: "%.2f", state.leftStickY)))
-              R-Stick: (\(String(format: "%.2f", state.rightStickX)), \(String(format: "%.2f", state.rightStickY)))
-              Buttons: 0x\(String(state.buttons, radix: 16, uppercase: true))
+            [Mock] HID Report: LSx=\(report.leftStickX) LSy=\(report.leftStickY) \
+            LT=\(report.leftTrigger) RT=\(report.rightTrigger) \
+            RSx=\(report.rightStickX) RSy=\(report.rightStickY) \
+            btn=0x\(String(report.buttons, radix: 16)) hat=\(report.hatSwitch)
             """)
         }
     }

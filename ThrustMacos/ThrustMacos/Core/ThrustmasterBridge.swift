@@ -126,21 +126,23 @@ class ThrustmasterBridge: ObservableObject {
 
     /// Send current state manually (useful for testing)
     func sendCurrentState() {
-        udpClient?.send(state: currentGamepadState)
+        let report = XboxHIDReport.from(currentGamepadState)
+        udpClient?.send(report: report)
     }
 
     // MARK: - Private Methods
 
     private func processInput(_ tflightState: TFlightInputState) {
-        // Map T-Flight input to gamepad state
+        // Map T-Flight input to semantic gamepad state (for UI display)
         let gamepadState = inputMapper.map(tflightState)
 
         // Update published state
         currentTFlightState = tflightState
         currentGamepadState = gamepadState
 
-        // Send to Wheeler daemon
-        udpClient?.send(state: gamepadState)
+        // Build raw 9-byte HID report and send to daemon
+        let report = XboxHIDReport.from(gamepadState)
+        udpClient?.send(report: report)
 
         // Update statistics
         updateCount += 1

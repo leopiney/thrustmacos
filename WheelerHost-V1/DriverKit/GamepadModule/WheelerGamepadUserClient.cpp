@@ -64,7 +64,7 @@ kern_return_t WheelerGamepadUserClient::ExternalMethod(
 
         const void *bytes = arguments->structureInput->getBytesNoCopy();
         unsigned int len = arguments->structureInput->getLength();
-        if (!bytes || len != sizeof(WheelerGamepadState)) return kIOReturnBadArgument;
+        if (!bytes || len != sizeof(WheelerHIDReport)) return kIOReturnBadArgument;
 
         return ivars->service->GetDevice()->updateGamepadState(bytes, len);
     }

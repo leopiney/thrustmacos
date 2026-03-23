@@ -9,7 +9,7 @@ set -e
 SIGN_ID="DriverKit Dev"
 
 # Paths
-DEXTPATH="/Users/leo/workspace/game-controller/WheelerHost-V1/DriverKit/WheelerGamepadDriver/build/Debug-driverkit/WheelerGamepadDriver.dext"
+DEXTPATH="/Users/leo/Library/Developer/Xcode/DerivedData/WheelerGamepadDriver-bklpjyjzannkgufeuamypzkvgspc/Build/Products/Debug-driverkit/WheelerGamepadDriver.dext"
 DEXT_ENT="/Users/leo/workspace/game-controller/WheelerHost-V1/DriverKit/WheelerGamepadDriver/WheelerGamepadDriver/WheelerGamepadDriver.entitlements"
 APP_ENT="/Users/leo/workspace/game-controller/ThrustMacos/ThrustMacos/ThrustMacos.entitlements"
 APP="/Applications/ThrustMacos.app"

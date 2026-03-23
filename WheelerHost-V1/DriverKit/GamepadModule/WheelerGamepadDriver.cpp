@@ -9,7 +9,8 @@
 #include "WheelerGamepadDriver.h"
 
 // Xbox-compatible gamepad HID report descriptor
-// Layout: left stick (X,Y) + right stick (Rx,Ry) + triggers (Brake,Accel) + 16 buttons + hat + padding
+// Layout: left stick (X,Y) + Z,Rz (triggers) + Brake,Accel (right stick) + 16 buttons + hat + padding
+// Note: Standard gamepad testers/games interpret Z/Rz as LT/RT and Brake/Accel as Right Stick.
 // Total report size: 9 bytes
 static const uint8_t kReportDescriptor[] = {
     0x05, 0x01,                   // Usage Page (Generic Desktop)
@@ -28,7 +29,8 @@ static const uint8_t kReportDescriptor[] = {
     0x81, 0x02,                   //     Input (Data, Variable, Absolute)
     0xC0,                         //   End Collection
 
-    // Right Stick: Z, Rz (8-bit unsigned, 0-255) — GCController requires Z/Rz, not Rx/Ry
+    // Z, Rz axes (8-bit unsigned, 0-255)
+    // Gamepad testers/games interpret Z as LT trigger, Rz as RT trigger
     0x09, 0x01,                   //   Usage (Pointer)
     0xA1, 0x00,                   //   Collection (Physical)
     0x09, 0x32,                   //     Usage (Z)
@@ -40,7 +42,8 @@ static const uint8_t kReportDescriptor[] = {
     0x81, 0x02,                   //     Input (Data, Variable, Absolute)
     0xC0,                         //   End Collection
 
-    // Triggers: Brake (LT), Accelerator (RT) (8-bit unsigned, 0-255)
+    // Brake, Accelerator (Simulation Controls, 8-bit unsigned, 0-255)
+    // Gamepad testers/games interpret Brake as Right Stick X, Accelerator as Right Stick Y
     0x05, 0x02,                   //   Usage Page (Simulation Controls)
     0x09, 0xC5,                   //     Usage (Brake)
     0x09, 0xC4,                   //     Usage (Accelerator)
@@ -81,7 +84,6 @@ static const uint8_t kReportDescriptor[] = {
 };
 
 struct WheelerGamepadDriver_IVars {
-    WheelerGamepadState gamepadState;
     IOBufferMemoryDescriptor *reportBuffer;
 };
 
@@ -182,27 +184,15 @@ OSData *WheelerGamepadDriver::newReportDescriptor()
 kern_return_t WheelerGamepadDriver::updateGamepadState(const void *stateData, size_t stateSize)
 {
     if (!ivars || !ivars->reportBuffer) return kIOReturnNotReady;
-    if (!stateData || stateSize != sizeof(WheelerGamepadState)) return kIOReturnBadArgument;
+    if (!stateData || stateSize != sizeof(WheelerHIDReport)) return kIOReturnBadArgument;
 
-    const WheelerGamepadState *state = reinterpret_cast<const WheelerGamepadState *>(stateData);
-    ivars->gamepadState = *state;
-
-    WheelerHIDReport report = {};
-    report.leftStickX  = (uint8_t)(((int32_t)state->leftStickX  + 32768) >> 8);
-    report.leftStickY  = (uint8_t)(((int32_t)state->leftStickY  + 32768) >> 8);
-    report.rightStickX = (uint8_t)(((int32_t)state->rightStickX + 32768) >> 8);
-    report.rightStickY = (uint8_t)(((int32_t)state->rightStickY + 32768) >> 8);
-    report.leftTrigger  = state->leftTrigger;
-    report.rightTrigger = state->rightTrigger;
-    report.buttons = state->buttons;
-    report.hatAndPad = (state->dpad <= 7) ? state->dpad : 0x0F;
-
+    // Raw passthrough: the app builds the exact 9-byte HID report, we just forward it.
     uint64_t address = 0, length = 0;
     ivars->reportBuffer->Map(0, 0, 0, 0, &address, &length);
-    if (address && length >= sizeof(report)) {
-        memcpy((void *)address, &report, sizeof(report));
+    if (address && length >= stateSize) {
+        memcpy((void *)address, stateData, stateSize);
     }
 
     return handleReport(mach_absolute_time(), ivars->reportBuffer,
-                        (uint32_t)sizeof(report), kIOHIDReportTypeInput, 0);
+                        (uint32_t)stateSize, kIOHIDReportTypeInput, 0);
 }
