@@ -11,6 +11,8 @@
 		B100000002 /* WheelerGamepadUserClient.iig in Headers */ = {isa = PBXBuildFile; fileRef = B200000002; };
 		B100000003 /* WheelerGamepadDriver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000003; };
 		B100000004 /* WheelerGamepadUserClient.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000004; };
+		B100000005 /* DriverKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B200000030; };
+		B100000006 /* HIDDriverKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B200000031; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -22,6 +24,8 @@
 		B200000010 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B200000011 /* WheelerGamepadDriver.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = WheelerGamepadDriver.entitlements; sourceTree = "<group>"; };
 		B200000020 /* WheelerGamepadDriver.dext */ = {isa = PBXFileReference; explicitFileType = "wrapper.driver-extension"; includeInIndex = 0; path = WheelerGamepadDriver.dext; sourceTree = BUILT_PRODUCTS_DIR; };
+		B200000030 /* DriverKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = DriverKit.framework; path = System/DriverKit/System/Library/Frameworks/DriverKit.framework; sourceTree = SDKROOT; };
+		B200000031 /* HIDDriverKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = HIDDriverKit.framework; path = System/DriverKit/System/Library/Frameworks/HIDDriverKit.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -29,6 +33,8 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B100000005 /* DriverKit.framework in Frameworks */,
+				B100000006 /* HIDDriverKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -41,6 +47,7 @@
 				B400000002 /* GamepadModule */,
 				B400000003 /* Config */,
 				B400000004 /* Products */,
+				B400000005 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -73,6 +80,15 @@
 				B200000020 /* WheelerGamepadDriver.dext */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		B400000005 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B200000030 /* DriverKit.framework */,
+				B200000031 /* HIDDriverKit.framework */,
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -156,6 +172,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64e;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
@@ -197,6 +214,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64e;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
