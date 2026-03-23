@@ -16,12 +16,18 @@ sudo rm -rf "$SE_DIR/$DEXT_BUNDLE"
 sudo mkdir -p "$SE_DIR"
 sudo cp -R "$DEXTPATH" "$SE_DIR/$DEXT_BUNDLE"
 
+echo "=== Stripping linker signature from .dext binary ==="
+sudo codesign --remove-signature "$SE_DIR/$DEXT_BUNDLE/WheelerGamepadDriver"
+
 echo "=== Signing .dext binary (inner) ==="
-sudo codesign -f -s "DriverKit Dev" --entitlements "$DEXT_ENT" \
+sudo codesign -s "DriverKit Dev" --entitlements "$DEXT_ENT" --force \
   "$SE_DIR/$DEXT_BUNDLE/WheelerGamepadDriver"
 
+echo "=== Stripping linker signature from .dext bundle ==="
+sudo codesign --remove-signature "$SE_DIR/$DEXT_BUNDLE"
+
 echo "=== Signing .dext bundle (inner) ==="
-sudo codesign -f -s "DriverKit Dev" --entitlements "$DEXT_ENT" \
+sudo codesign -s "DriverKit Dev" --entitlements "$DEXT_ENT" --force \
   "$SE_DIR/$DEXT_BUNDLE"
 
 echo "=== Signing app (outer, no --deep) ==="
