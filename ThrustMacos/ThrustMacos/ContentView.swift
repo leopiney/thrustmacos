@@ -195,20 +195,6 @@ struct ContentView: View {
                 }
             }
 
-            // Buttons
-            HStack(spacing: 8) {
-                ForEach(0..<12, id: \.self) { index in
-                    let isPressed = (bridge.currentGamepadState.buttons & (1 << index)) != 0
-                    Circle()
-                        .fill(isPressed ? Color.green : Color.gray.opacity(0.3))
-                        .frame(width: 20, height: 20)
-                        .overlay(
-                            Text("\(index + 1)")
-                                .font(.system(size: 8))
-                                .foregroundColor(isPressed ? .white : .gray)
-                        )
-                }
-            }
         }
         .padding()
         .background(Color.gray.opacity(0.05))

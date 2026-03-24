@@ -21,10 +21,11 @@ struct GamepadButton: OptionSet {
     static let start        = GamepadButton(rawValue: 0x0080)
     static let leftStick    = GamepadButton(rawValue: 0x0100)
     static let rightStick   = GamepadButton(rawValue: 0x0200)
-    static let dpadUp       = GamepadButton(rawValue: 0x0400)
-    static let dpadDown     = GamepadButton(rawValue: 0x0800)
-    static let dpadLeft     = GamepadButton(rawValue: 0x1000)
-    static let dpadRight    = GamepadButton(rawValue: 0x2000)
+    static let guide        = GamepadButton(rawValue: 0x0400)
+    static let dpadUp       = GamepadButton(rawValue: 0x0800)
+    static let dpadDown     = GamepadButton(rawValue: 0x1000)
+    static let dpadLeft     = GamepadButton(rawValue: 0x2000)
+    static let dpadRight    = GamepadButton(rawValue: 0x4000)
 }
 
 /// Semantic gamepad state — used for UI display and internal processing.
@@ -103,10 +104,10 @@ struct XboxHIDReport {
         report.leftTrigger  = floatToTrigger(state.leftTrigger)
         report.rightTrigger = floatToTrigger(state.rightTrigger)
 
-        // Buttons: strip d-pad bits (10-13), keep action buttons (0-9)
-        report.buttons = UInt16(state.buttons & 0x03FF)
+        // Buttons: keep all bits including d-pad (11-14) as buttons 12-15
+        report.buttons = UInt16(state.buttons & 0x7FFF)
 
-        // D-pad: convert button flags to hat switch value
+        // D-pad: also send as hat switch value (belt-and-suspenders)
         report.hatSwitch = dpadToHat(state.buttons)
 
         return report
@@ -179,18 +180,16 @@ struct MappingConfiguration {
 
     // Button mappings (T-Flight button index -> GamepadButton)
     var buttonMappings: [Int: GamepadButton] = [
-        1: .leftBumper,     // L1
-        2: .rightBumper,    // R1
-        3: .dpadDown,       // Arrow Down
-        4: .dpadUp,         // Arrow Up
-        5: .dpadLeft,       // Arrow Left
-        6: .dpadRight,      // Arrow Right
-        7: .back,           // Select
-        8: .start,          // Start
-        9: .leftStick,      // L3
-        10: .rightStick,    // R3
-        11: .leftBumper,    // Additional L
-        12: .rightBumper    // Additional R
+        1: .a,              // B1 → A
+        2: .b,              // B2 → B
+        3: .x,              // B3 → X
+        4: .y,              // B4 → Y
+        5: .leftBumper,     // B5 → LB
+        6: .rightBumper,    // B6 → RB
+        9: .leftStick,      // B9 → Click L stick
+        10: .rightStick,    // B10 → Click R stick
+        11: .back,          // B11 → View button
+        12: .start,         // B12 → Menu button
     ]
 
     static let `default` = MappingConfiguration()
@@ -369,17 +368,17 @@ class InputMapper {
 
     /// Map hat switch position to D-pad buttons
     private func mapHatSwitch(_ hatValue: Int) -> UInt32 {
-        // Hat switch values: 0=center, 1=N, 2=NE, 3=E, 4=SE, 5=S, 6=SW, 7=W, 8=NW
+        // T-Flight hat switch values: 0=N, 1=NE, 2=E, 3=SE, 4=S, 5=SW, 6=W, 7=NW, 15=center
         switch hatValue {
-        case 1: return GamepadButton.dpadUp.rawValue
-        case 2: return GamepadButton.dpadUp.rawValue | GamepadButton.dpadRight.rawValue
-        case 3: return GamepadButton.dpadRight.rawValue
-        case 4: return GamepadButton.dpadDown.rawValue | GamepadButton.dpadRight.rawValue
-        case 5: return GamepadButton.dpadDown.rawValue
-        case 6: return GamepadButton.dpadDown.rawValue | GamepadButton.dpadLeft.rawValue
-        case 7: return GamepadButton.dpadLeft.rawValue
-        case 8: return GamepadButton.dpadUp.rawValue | GamepadButton.dpadLeft.rawValue
-        default: return 0  // Center or invalid
+        case 0: return GamepadButton.dpadUp.rawValue
+        case 1: return GamepadButton.dpadUp.rawValue | GamepadButton.dpadRight.rawValue
+        case 2: return GamepadButton.dpadRight.rawValue
+        case 3: return GamepadButton.dpadDown.rawValue | GamepadButton.dpadRight.rawValue
+        case 4: return GamepadButton.dpadDown.rawValue
+        case 5: return GamepadButton.dpadDown.rawValue | GamepadButton.dpadLeft.rawValue
+        case 6: return GamepadButton.dpadLeft.rawValue
+        case 7: return GamepadButton.dpadUp.rawValue | GamepadButton.dpadLeft.rawValue
+        default: return 0  // Center (15) or invalid
         }
     }
 }

@@ -20,8 +20,8 @@ struct TFlightInputState: Equatable {
     // Buttons (directly from HID reports)
     var buttons: UInt32 = 0
 
-    // Hat switch / D-pad (0-8, 0=center, 1=N, 2=NE, etc.)
-    var hatSwitch: Int = 0
+    // Hat switch / D-pad (0=N, 1=NE, ..., 7=NW, 15=center)
+    var hatSwitch: Int = 15
 
     // Connection status
     var isConnected: Bool = false
@@ -300,8 +300,9 @@ class TFlightHIDReader {
         let buttonIndex = Int(mockPhase / 2) % 12
         let buttons = UInt32(1 << buttonIndex)
 
-        // Cycle hat switch
-        let hatSwitch = Int(mockPhase / 0.5) % 9
+        // Cycle hat switch (0-7 = directions, 15 = center)
+        let hatRaw = Int(mockPhase / 0.5) % 9
+        let hatSwitch = hatRaw == 8 ? 15 : hatRaw
 
         currentState.joystickX = max(0, min(255, joystickX))
         currentState.joystickY = max(0, min(255, joystickY))
