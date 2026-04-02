@@ -245,13 +245,13 @@ class TFlightHIDReader {
                     currentState.joystickY = intValue
                     stateChanged = true
                 }
-            case 0x32, // Z axis (Twist/Yaw on some T-Flight variants)
-                 0x35: // Rz axis (Twist/Yaw on T.Flight Stick X b106)
+            case 0x32: // Z axis (Twist/Yaw)
                 if currentState.twist != intValue {
                     currentState.twist = intValue
                     stateChanged = true
                 }
-            case 0x36: // Slider axis (Throttle on T.Flight Stick X b106)
+            case 0x35, // Rz axis (Throttle on T.Flight Stick X b106)
+                 0x36: // Slider axis (Throttle on other T-Flight variants)
                 if currentState.throttle != intValue {
                     currentState.throttle = intValue
                     stateChanged = true
